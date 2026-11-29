@@ -1,0 +1,30 @@
+-- LIB_CONFIG (29 Nov 2026): settings kept between runs, key<tab>value lines a section.
+-- Run: python3 -I ~/projects/OXT-BEYOND/tests/oxt_headless.py --engine both ~/projects/LIB_CONFIG/tests/t86_config.txt
+local tP, tF, tText
+put $HOME & "/projects/" into tP
+put tP & "LIB_CONFIG/tests/_out_t86/deep/er" into tF
+start using stack (tP & "LIB_CONFIG/livecode/lib_config.livecodescript")
+put ck("normal folder: Documents/My Games/Vibecode3D/Config", Config.Folder() ends with "/My Games/Vibecode3D/Config", true) & return after tLog
+Config.UseFolder tF
+if there is a file (tF & "/screens.txt") then delete file (tF & "/screens.txt")
+if there is a file (tF & "/a_b.txt") then delete file (tF & "/a_b.txt")
+Config.UseFolder tF
+put ck("test folder in use", Config.Folder(), tF) & return after tLog
+put ck("nothing saved: the default", Config.Get("screens", "scale", 1), 1) & return after tLog
+Config.Set "screens", "scale", 1.15
+Config.Set "screens", "fullscreen", true
+put ck("folders made, file written", there is a file (tF & "/screens.txt"), true) & return after tLog
+put textDecode(url ("binfile:" & tF & "/screens.txt"), "UTF-8") into tText
+put ck("file: sorted key<tab>value lines", tText, "fullscreen" & tab & "true" & return & "scale" & tab & "1.15" & return) & return after tLog
+Config.UseFolder tF        -- forget the cache: read back from the file
+put ck("read back from the file", Config.Get("screens", "scale") & "/" & Config.Get("screens", "fullscreen"), "1.15/true") & return after tLog
+put ck("keys", Config.Keys("screens"), "fullscreen" & return & "scale") & return after tLog
+Config.Set "screens", "fullscreen", empty
+put ck("empty value removes the key", Config.Keys("screens"), "scale") & return after tLog
+Config.Set "screens", "note", "two" & tab & "words" & return & "here"
+put ck("tabs and returns kept off the line", Config.Get("screens", "note"), "two words here") & return after tLog
+Config.Set "a/b", "k", 1
+put ck("odd section names make safe files", there is a file (tF & "/a_b.txt"), true) & return after tLog
+Config.UseFolder empty
+put ck("back to the normal folder", Config.Folder() ends with "/My Games/Vibecode3D/Config", true) & return after tLog
+return tLog

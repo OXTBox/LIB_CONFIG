@@ -13,6 +13,7 @@ Sunday, November 29, 2026. The user's settings, kept between runs, in one place 
 |---|---|
 | `Config.Get(section, key, default)` | the saved value, else the default |
 | `Config.Set section, key, value` | saves at once (tabs and returns become spaces); empty removes the key |
+| `Config.Clear section` | the whole section forgotten, its file deleted |
 | `Config.Keys(section)` | the keys, one a line |
 | `Config.Folder()` / `Config.File(section)` | where the files are |
 | `Config.UseFolder path` | this session only (tests); empty = the normal folder |

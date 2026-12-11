@@ -25,6 +25,16 @@ Config.Set "screens", "note", "two" & tab & "words" & return & "here"
 put ck("tabs and returns kept off the line", Config.Get("screens", "note"), "two words here") & return after tLog
 Config.Set "a/b", "k", 1
 put ck("odd section names make safe files", there is a file (tF & "/a_b.txt"), true) & return after tLog
+Config.Clear "screens"
+put ck("Clear: the file is gone", there is a file (tF & "/screens.txt"), false) & return after tLog
+put ck("Clear: no keys, the default again", (Config.Keys("screens") is empty) & "/" & Config.Get("screens", "scale", 1), "true/1") & return after tLog
+put ck("Clear: the other section is kept", Config.Get("a/b", "k") & "/" & (there is a file (tF & "/a_b.txt")), "1/true") & return after tLog
+Config.UseFolder tF
+put ck("Clear: still gone when read again", Config.Get("screens", "scale", "none"), "none") & return after tLog
+Config.Clear "never_was"
+put ck("Clear of a section never saved: nothing happens", Config.Keys("never_was"), empty) & return after tLog
+Config.Set "screens", "scale", 2
+put ck("Set after Clear: a new file", Config.Get("screens", "scale") & "/" & (there is a file (tF & "/screens.txt")), "2/true") & return after tLog
 Config.UseFolder empty
 put ck("back to the normal folder", Config.Folder() ends with "/My Games/Vibecode3D/Config", true) & return after tLog
 return tLog

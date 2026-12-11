@@ -9,6 +9,7 @@ script "LIB_CONFIG"
 ##
 ##   Config.Get(pSection, pKey, pDefault)   the value, else pDefault
 ##   Config.Set pSection, pKey, pValue      saved at once; an empty value removes the key
+##   Config.Clear pSection                  the whole section gone: its file deleted
 ##   Config.Keys(pSection)                  the keys of a section, one a line
 ##   Config.Folder()                        where the files are
 ##   Config.UseFolder pPath                 this session only (tests); empty = the normal folder
@@ -65,6 +66,15 @@ command Config.Set pSection, pKey, pValue
    end if
    Config.Write pSection
 end Config.Set
+
+-- every value of a section forgotten, its file deleted
+command Config.Clear pSection
+   local tFile
+   put Config.File(pSection) into tFile
+   delete variable sCache[pSection]
+   put true into sRead[pSection]
+   if there is a file tFile then delete file tFile
+end Config.Clear
 
 function Config.Keys pSection
    local tKeys

@@ -14,6 +14,12 @@ script "LIB_CONFIG"
 ##   Config.Folder()                        where the files are
 ##   Config.UseFolder pPath                 this session only (tests); empty = the normal folder
 ##   Config.File(pSection)                  the file of a section
+##   Config.GamesFolder()                   the user's own things for a game, and the games saved as another:
+##                                          Documents/Vibecode3D/Data/Games/<Game>/. What can go to another computer is
+##                                          there; what the program keeps by itself (settings, logs, a game's state) is in
+##                                          Documents/My Games/Vibecode3D (the owner, 19 Dec 2026)
+##   Config.SavedGames()                    the saved games, a line each: name <tab> the game it is made from
+##   Config.BaseGame(pName)                 the game a saved one is made from; empty: not a saved game
 ######################################################################################
 
 local sFolder      -- Config.UseFolder (tests), else empty
@@ -27,6 +33,45 @@ function Config.Folder
    if tDocs is empty then put $HOME into tDocs
    return tDocs & "/My Games/Vibecode3D/Config"
 end Config.Folder
+
+-- beside the settings' folder, or under it, when a test set that one
+function Config.GamesFolder
+   local tPath
+   if sFolder is empty then
+      put specialFolderPath("documents") into tPath
+      if tPath is empty then put $HOME into tPath
+      return tPath & "/Vibecode3D/Data/Games"
+   end if
+   put sFolder into tPath
+   if tPath ends with "/Config" then return char 1 to -8 of tPath & "/Games"
+   return tPath & "/Games"
+end Config.GamesFolder
+
+-- a saved game is a folder with a game.txt: "base<tab>BatDuel"
+function Config.BaseGame pName
+   local tFile, tLine
+   if pName is empty or pName contains "/" or pName contains "\" or pName contains ".." then return empty
+   put Config.GamesFolder() & "/" & pName & "/game.txt" into tFile
+   if there is not a file tFile then return empty
+   set the itemDelimiter to tab
+   repeat for each line tLine in textDecode(url ("binfile:" & tFile), "UTF-8")
+      if item 1 of tLine is "base" then return word 1 to -1 of item 2 of tLine
+   end repeat
+   return empty
+end Config.BaseGame
+
+function Config.SavedGames
+   local tNames, tName, tBase, tOut
+   if there is not a folder Config.GamesFolder() then return empty
+   put folders(Config.GamesFolder()) into tNames
+   sort lines of tNames
+   repeat for each line tName in tNames
+      if tName begins with "." then next repeat
+      put Config.BaseGame(tName) into tBase
+      if tBase is not empty then put tName & tab & tBase & return after tOut
+   end repeat
+   return char 1 to -2 of tOut
+end Config.SavedGames
 
 command Config.UseFolder pPath
    put pPath into sFolder

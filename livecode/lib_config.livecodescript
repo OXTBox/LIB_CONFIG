@@ -15,7 +15,9 @@ script "LIB_CONFIG"
 ##   Config.UseFolder pPath                 this session only (tests); empty = the normal folder
 ##   Config.File(pSection)                  the file of a section
 ##   Config.GamesFolder()                   the user's own things for a game, and the games saved as another:
-##                                          Documents/My Games/Vibecode3D/Games/<Game>/  (19 Dec 2026)
+##                                          Documents/Vibecode3D/Data/Games/<Game>/. What can go to another computer is
+##                                          there; what the program keeps by itself (settings, logs, a game's state) is in
+##                                          Documents/My Games/Vibecode3D (the owner, 19 Dec 2026)
 ##   Config.SavedGames()                    the saved games, a line each: name <tab> the game it is made from
 ##   Config.BaseGame(pName)                 the game a saved one is made from; empty: not a saved game
 ######################################################################################
@@ -32,10 +34,15 @@ function Config.Folder
    return tDocs & "/My Games/Vibecode3D/Config"
 end Config.Folder
 
--- beside the settings' folder; under it when a test set that one
+-- beside the settings' folder, or under it, when a test set that one
 function Config.GamesFolder
    local tPath
-   put Config.Folder() into tPath
+   if sFolder is empty then
+      put specialFolderPath("documents") into tPath
+      if tPath is empty then put $HOME into tPath
+      return tPath & "/Vibecode3D/Data/Games"
+   end if
+   put sFolder into tPath
    if tPath ends with "/Config" then return char 1 to -8 of tPath & "/Games"
    return tPath & "/Games"
 end Config.GamesFolder

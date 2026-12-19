@@ -16,7 +16,7 @@ Sunday, November 29, 2026. The user's settings, kept between runs, in one place 
 | `Config.Clear section` | the whole section forgotten, its file deleted |
 | `Config.Keys(section)` | the keys, one a line |
 | `Config.Folder()` / `Config.File(section)` | where the files are |
-| `Config.GamesFolder()` | the user's own drawings for a game, and the games saved as another (`.../Vibecode3D/Games/<Game>/`) |
+| `Config.GamesFolder()` | the user's own drawings for a game, and the games saved as another (`Documents/Vibecode3D/Data/Games/<Game>/`) |
 | `Config.SavedGames()` / `Config.BaseGame(name)` | the saved games; the game one is made from |
 | `Config.UseFolder path` | this session only (tests); empty = the normal folder |
 
